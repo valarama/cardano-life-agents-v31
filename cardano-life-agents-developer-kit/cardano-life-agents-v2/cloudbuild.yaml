@@ -1,0 +1,99 @@
+steps:
+  # Deploy Agent Orchestrator Cloud Function
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - agent-orchestrator
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/agent-orchestrator
+      - --entry-point=orchestrate
+      - --trigger-http
+      - --memory=512MB
+      - --timeout=60s
+      - --set-env-vars=PROJECT_ID=chennai-geniai,BLOCKFROST_KEY=previewXlD9QbEVxbzTHiAblJGz0q9Oz5m1bMlX
+
+  # Deploy BigQuery ML Predict Cloud Function
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - bq-ml-predict
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/bq-ml-predict
+      - --entry-point=predict
+      - --trigger-http
+      - --memory=512MB
+      - --timeout=60s
+      - --set-env-vars=PROJECT_ID=chennai-geniai
+
+  # Deploy Vertex AI Agent Cloud Function (Gemini 2.0 Flash)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - vertex-ai-agent
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/vertex-ai-agent
+      - --entry-point=generate
+      - --trigger-http
+      - --memory=1GB
+      - --timeout=120s
+      - --set-env-vars=PROJECT_ID=chennai-geniai
+
+  # Build Docker image for frontend
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # Push Docker image to GCR
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents:latest'
+
+  # Deploy Frontend to Cloud Run using Docker image
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents
+      - --image=gcr.io/chennai-geniai/cardano-life-agents:latest
+      - --region=asia-south1
+      - --platform=managed
+      - --memory=512Mi
+      - --port=8080
+      - --set-env-vars=BLOCKFROST_API_KEY=previewXlD9QbEVxbzTHiAblJGz0q9Oz5m1bMlX,MASUMI_WALLET_ADDRESS=addr_test1qzkyc6s9xarrrgr9kxp99q46tc24sfhsl2ygh7aetkc5lgerc5x6f8v3yfl28txcqp99nud4gzcn54yr6vqzaxdlnm0sk8f59u
+
+  # Setup BigQuery Dataset and Tables
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        bq mk --dataset --location=US chennai-geniai:cardano_agents || echo "Dataset exists"
+        bq query --project_id=chennai-geniai --use_legacy_sql=false < bigquery/create_tables.sql || echo "Tables exist"
+
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '1800s'

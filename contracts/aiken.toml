@@ -1,0 +1,16 @@
+name = "cardano-life-agents"
+version = "1.0.0"
+compiler = "v1.0.29"
+plutus = "v2"
+license = "Apache-2.0"
+description = "Smart contracts for Cardano Life Agents - AI agent registry and payments"
+
+[repository]
+user = "agentic-architects"
+project = "cardano-life-agents"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "1.9.0"
+source = "github"

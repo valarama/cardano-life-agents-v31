@@ -1,0 +1,157 @@
+══════════════════════════════════════════════════════════════════════════
+CARDANO HACKATHON ASIA 2025 – IBW EDITION
+OFFICIAL KNOWLEDGE REPOSITORY + PROJECT SHOWCASE
+═════════════════════════════════════════════════════════════════════════
+
+
+══════════════════════════════════════════════════════════════════════════
+TITLE: CARDANO DEVELOPER WORKSHOP COMPLETE NOTES (BEGINNER → ARCHITECT)
+══════════════════════════════════════════════════════════════════════════
+Goal of this document:
+1. Full knowledge repo (all 7 workshops + code + links)  
+2. BigQuery/Bakery/Neo4j import ready (CSV at bottom)  
+3. Source for our YouTube explainer series  
+4. Impress judges in 2 minutes
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 1 – GETTING STARTED WITH CARDANO DEVELOPMENT BASICS
+──────────────────────────────────────────────────────────────────────────
+Achievements by End
+✓ Testnet wallet with 10,000+ tADA  
+✓ Aiken installed  
+✓ First smart contract LIVE on Preprod
+
+Key Concepts + Commands (Copy-Paste)
+• eUTxO = Extended Unspent Transaction Output → no gas wars, true parallelism  
+• Ouroboros Proof-of-Stake → stake = chance to create block
+
+Commands
+# Get free test ADA
+https://testnets.cardano.org/en/testnets/cardano/tools/faucet/
+
+# Install everything in 2 minutes
+curl -sSfL https://install.aiken-lang.org | bash
+curl -sSL https://install.cardano.org | bash
+
+# First Aiken validator (always succeeds)
+validator hello_cardano {
+  fn spend(_datum: Void, _redeemer: Void, _ctx: ScriptContext) -> Bool {
+    true
+  }
+}
+
+Links
+• Faucet: https://docs.cardano.org/cardano-testnet/tools/faucet
+• Aiken: https://aiken-lang.org
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 2 – BUILDING YOUR FIRST CARDANO dAPP (TIC-TAC-TOE BETTING GAME)
+──────────────────────────────────────────────────────────────────────────
+Real Project You Can Fork Today
+https://github.com/meshjs/cardano-tic-tac-toe
+
+Tech Stack
+Frontend  → React + MeshJS  
+Smart Contract → Aiken  
+Data Layer → Blockfrost API
+
+Code Snippets
+// Connect any wallet in 3 lines
+import { BrowserWallet } from "@meshsdk/core";
+const wallet = await BrowserWallet.enable("eternl");
+const address = await wallet.getChangeAddress();
+
+// Read game UTXOs
+const utxos = await fetch(`https://cardano-preprod.blockfrost.io/api/v0/addresses/${scriptAddr}/utxos`, {
+  headers: { project_id: "preprod_YourKey" }
+});
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 3 – AI-POWERED APPLICATIONS & AI AGENTS ON CARDANO
+──────────────────────────────────────────────────────────────────────────
+THIS IS OUR PROJECT TRACK!
+
+How Cardano Life Agents Work
+1. User talks to agent in dashboard  
+2. AI (off-chain) thinks & remembers via Neo4j graph  
+3. Agent signs real Cardano transactions (Aiken validator)  
+4. Hydra = instant execution  
+5. Midnight = private user data
+
+Winning Ideas (Pick Any)
+• Resume screening agent (privacy via Midnight)  
+• Personal finance buddy (executes payments)  
+• Study-plan agent for students (rewards good habits with ADA)
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 4 – BUILD WITH AIKEN (DEEP DIVE)
+──────────────────────────────────────────────────────────────────────────
+Why Aiken Wins
+→ 10× less code than Plutus  
+→ Human readable  
+→ Built-in tests
+
+Gift Card Example (Full Working)
+validator gift_card {
+  fn spend(datum: PubKeyHash, _redeemer: Void, ctx: ScriptContext) -> Bool {
+    ctx.tx.signatories contains datum
+  }
+}
+
+Commands
+ak new gift-card-project
+ak check       → runs tests
+ak build
+ak address     → copy this address to receive gifts!
+
+Playground: https://aiken-lang.org/playground
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 5 – MIDNIGHT & COMPACT (PRIVACY LAYER)
+──────────────────────────────────────────────────────────────────────────
+Midnight = Cardano’s ZK sidechain  
+Hide amounts, identities, logic
+
+Use Cases That Win Prizes
+• Private salary payments  
+• Confidential medical data  
+• Sealed-bid auctions
+
+Join Devnet Today
+https://midnight.network/devnet
+
+──────────────────────────────────────────────────────────────────────────
+WORKSHOP 6 – SCALING WITH HYDRA (LAYER 2)
+──────────────────────────────────────────────────────────────────────────
+Hydra Head = Off-chain super-speed channel (still 100% secure)
+
+Real Stats
+→ <1 second finality  
+→ 1000 TPS per head  
+→ 100 heads = 100,000+ TPS
+
+Quick Start
+cabal install hydra-node
+hydra-node --testnet
+
+Official Site: https://hydra.family
+
+──────────────────────────────────────────────────────────────────────────
+SKILL JOURNEY (10 DAYS FROM ZERO TO HERO)
+──────────────────────────────────────────────────────────────────────────
+Day 1–2    → Wallet + test ADA + first Aiken contract
+Day 3–5    → Full dApp with React + MeshJS
+Day 6–8    → AI agent backend + Neo4j graph
+Day 9–10   → Hydra speed + Midnight privacy
+Day 11+    → Live demo & win prize
+
+──────────────────────────────────────────────────────────────────────────
+BIGQUERY / BAKERY IMPORT CSV (COPY INTO .csv FILE)
+──────────────────────────────────────────────────────────────────────────
+Topic,SubTopic,Level,Explanation,CodeOrCommand,Link,ProjectUsage
+Workshop 1,eUTxO,Beginner,"Extended UTXO model – no gas wars","cardano-cli query utxo","https://docs.cardano.org/learn/eutxo-explained","Core of all Cardano Life Agents"
+Workshop 2,MeshJS,Intermediate,"Best wallet connector","BrowserWallet.enable('eternl')","https://meshjs.dev","Used in our dashboard"
+Workshop 3,AI Agent Flow,Advanced,"Off-chain AI + on-chain execution","FastAPI + Aiken oracle","https://cardano-life-agents-f5izewubea-el.a.run.app/","Our main product"
+Workshop 4,Aiken Gift Card,Intermediate,"One-owner validator","fn spend(datum: PubKeyHash...)","https://aiken-lang.org/examples","Reward system for agents"
+Workshop 5,Midnight Privacy,Advanced,"Hide user data","circuit private_transfer","https://midnight.network","User privacy in agents"
+Workshop 6,Hydra Scaling,Advanced,"<1s transactions","hydra-node --testnet","https://hydra.family","Real-time agent actions"
