@@ -1,0 +1,177 @@
+# ════════════════════════════════════════════════════════════════════════════
+# CARDANO LIFE AGENTS - HACKATHON v29 IBW 2025 - COMPLETE DEPLOYMENT
+# ════════════════════════════════════════════════════════════════════════════
+# Track 2: AI Agents on Cardano
+# Team: Agentic Architects
+# 
+# Components:
+#   1. Vertex AI Agent (Gemini 2.0 Flash)
+#   2. Dialogflow Webhook (CCAI Customer Support)
+#   3. Frontend (Next.js Dashboard)
+#   4. BigQuery Analytics (Data Insights)
+# ════════════════════════════════════════════════════════════════════════════
+
+steps:
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 1: Deploy Vertex AI Agent (Core AI Engine)
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-vertex-ai'
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - vertex-ai-agent
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/vertex-ai-agent
+      - --entry-point=generate
+      - --trigger-http
+      - --allow-unauthenticated
+      - --memory=1GB
+      - --timeout=120s
+      - --set-env-vars=PROJECT_ID=chennai-geniai,VERTEX_LOCATION=us-central1
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 2: Deploy Dialogflow Webhook (CCAI Integration)
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-dialogflow-webhook'
+    waitFor: ['deploy-vertex-ai']
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - dialogflow-webhook
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/dialogflow-webhook
+      - --entry-point=dialogflow_webhook
+      - --trigger-http
+      - --allow-unauthenticated
+      - --memory=512MB
+      - --timeout=60s
+      - --set-env-vars=PROJECT_ID=chennai-geniai
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 3: Deploy Analytics Logger Function
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-analytics-logger'
+    waitFor: ['deploy-dialogflow-webhook']
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - log-interaction
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/dialogflow-webhook
+      - --entry-point=log_interaction
+      - --trigger-http
+      - --allow-unauthenticated
+      - --memory=256MB
+      - --timeout=30s
+      - --set-env-vars=PROJECT_ID=chennai-geniai
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 4: Build Docker Image for Frontend
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-frontend'
+    waitFor: ['deploy-analytics-logger']
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 5: Push Docker Image (hackathon-v29 tag)
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-frontend-v29'
+    waitFor: ['build-frontend']
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 6: Push Docker Image (latest tag)
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-frontend-latest'
+    waitFor: ['build-frontend']
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+  # ═══════════════════════════════════════════════════════════════════════
+  # STEP 7: Deploy Frontend to Cloud Run
+  # ═══════════════════════════════════════════════════════════════════════
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-cloud-run'
+    waitFor: ['push-frontend-v29', 'push-frontend-latest']
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents-v3
+      - --image=gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --cpu=1
+      - --min-instances=0
+      - --max-instances=10
+      - --port=8080
+      - --set-env-vars=BLOCKFROST_API_KEY=previewXlD9QbEVxbzTHiAblJGz0q9Oz5m1bMlX,VERTEX_AI_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/vertex-ai-agent,DIALOGFLOW_WEBHOOK_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/dialogflow-webhook,ANALYTICS_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/log-interaction,APP_VERSION=hackathon-v29,TEAM=Agentic-Architects,EVENT=IBW-2025
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Docker Images to Store
+# ═══════════════════════════════════════════════════════════════════════════
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Build Options
+# ═══════════════════════════════════════════════════════════════════════════
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+  substitutionOption: 'ALLOW_LOOSE'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Timeout (20 minutes for full build)
+# ═══════════════════════════════════════════════════════════════════════════
+timeout: '1200s'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Substitutions (can override with --substitutions)
+# ═══════════════════════════════════════════════════════════════════════════
+substitutions:
+  _REGION: 'asia-south1'
+  _PROJECT_ID: 'chennai-geniai'
+  _VERSION: 'hackathon-v29'
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Tags for Organization
+# ═══════════════════════════════════════════════════════════════════════════
+tags:
+  - 'hackathon-v29'
+  - 'ibw-2025'
+  - 'track2-ai-agents'
+  - 'agentic-architects'
+  - 'cardano'
+  - 'masumi'
+  - 'ccai'
+  - 'bigquery'

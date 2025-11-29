@@ -1,0 +1,45 @@
+# ════════════════════════════════════════════════════════════════════
+# Cardano Life Agents V3 - Frontend Only
+# (Vertex AI function already deployed)
+# ════════════════════════════════════════════════════════════════════
+
+steps:
+  # Step 1: Build Docker image for V3 frontend
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-v3:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # Step 2: Push Docker image to GCR
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-v3:latest'
+
+  # Step 3: Deploy V3 Frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents-v3
+      - --image=gcr.io/chennai-geniai/cardano-life-agents-v3:latest
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --port=8080
+      - --set-env-vars=BLOCKFROST_API_KEY=previewXlD9QbEVxbzTHiAblJGz0q9Oz5m1bMlX,VERTEX_AI_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/vertex-ai-agent
+
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents-v3:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '900s'

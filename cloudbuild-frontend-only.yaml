@@ -1,0 +1,67 @@
+# ════════════════════════════════════════════════════════════════════════════
+# CARDANO LIFE AGENTS - FRONTEND ONLY DEPLOYMENT (IBW 2025)
+# Use this when Vertex AI function is already deployed
+# ════════════════════════════════════════════════════════════════════════════
+
+steps:
+  # Step 1: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-frontend'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # Step 2: Push Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-frontend'
+    waitFor: ['build-frontend']
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+
+  # Step 3: Push latest tag
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-latest'
+    waitFor: ['build-frontend']
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+  # Step 4: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-cloud-run'
+    waitFor: ['push-frontend', 'push-latest']
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents-v3
+      - --image=gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --cpu=1
+      - --port=8080
+      - --set-env-vars=VERTEX_AI_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/vertex-ai-agent,APP_VERSION=hackathon-v29
+
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '900s'
+
+tags:
+  - 'hackathon-v29'
+  - 'frontend-only'
+  - 'ibw-2025'

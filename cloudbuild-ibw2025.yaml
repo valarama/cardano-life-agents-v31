@@ -1,0 +1,79 @@
+# ════════════════════════════════════════════════════════════════════
+# Cardano Life Agents - HACKATHON v29 IBW 2025
+# Track 2: AI Agents on Cardano | Team: Agentic Architects
+# Deploys: Vertex AI Function (RAG) + Frontend
+# ════════════════════════════════════════════════════════════════════
+
+steps:
+  # Step 1: Deploy Vertex AI Agent with RAG Knowledge Base
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - functions
+      - deploy
+      - vertex-ai-agent
+      - --gen2
+      - --runtime=python311
+      - --region=asia-south1
+      - --source=functions/vertex-ai-agent
+      - --entry-point=generate
+      - --trigger-http
+      - --allow-unauthenticated
+      - --memory=1GB
+      - --timeout=120s
+      - --set-env-vars=PROJECT_ID=chennai-geniai,VERTEX_LOCATION=us-central1
+
+  # Step 2: Build Docker image for Hackathon v29 frontend
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # Step 3: Push Docker image to GCR
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+
+  # Step 4: Push latest tag
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+  # Step 5: Deploy Hackathon v29 Frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents-v3
+      - --image=gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --port=8080
+      - --set-env-vars=BLOCKFROST_API_KEY=previewXlD9QbEVxbzTHiAblJGz0q9Oz5m1bMlX,VERTEX_AI_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/vertex-ai-agent,APP_VERSION=hackathon-v29,TEAM=Agentic-Architects
+
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:hackathon-v29'
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '1200s'
+
+tags:
+  - 'hackathon-v29'
+  - 'ibw-2025'
+  - 'track2-ai-agents'
+  - 'agentic-architects'

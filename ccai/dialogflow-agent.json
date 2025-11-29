@@ -1,0 +1,243 @@
+{
+  "displayName": "Cardano Life Agents Support",
+  "defaultLanguageCode": "en",
+  "timeZone": "Asia/Kolkata",
+  "description": "CCAI Agent for Cardano Life Agents - Track 2 IBW 2025",
+  
+  "intents": [
+    {
+      "displayName": "Welcome",
+      "trainingPhrases": [
+        "hi", "hello", "hey", "good morning", "good evening",
+        "start", "help me", "I need help"
+      ],
+      "messages": [
+        {
+          "text": "Welcome to Cardano Life Agents! 🤖 I'm your AI assistant for Cardano DeFi, governance, and smart contract development. How can I help you today?\n\n• Ask about DeFi strategies\n• Get governance voting insights\n• Generate smart contracts\n• Learn about Cardano ecosystem"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "wallet.connect",
+      "trainingPhrases": [
+        "how do I connect wallet",
+        "connect eternl",
+        "connect lace wallet",
+        "wallet connection help",
+        "can't connect my wallet",
+        "wallet not working",
+        "how to link my cardano wallet"
+      ],
+      "messages": [
+        {
+          "text": "To connect your Cardano wallet:\n\n1️⃣ **Eternl Wallet:**\n   • Install from eternl.io\n   • Click 'Connect Wallet' on our app\n   • Select Eternl and approve\n\n2️⃣ **Lace Wallet:**\n   • Install from lace.io\n   • Same process - Connect → Approve\n\n3️⃣ **Demo Mode:**\n   • Click '🎮 Try Demo' to explore without wallet\n\nNeed more help?"
+        }
+      ],
+      "parameters": [
+        {
+          "displayName": "wallet_type",
+          "entityType": "@wallet_type",
+          "required": false
+        }
+      ]
+    },
+    
+    {
+      "displayName": "defi.explain",
+      "trainingPhrases": [
+        "what is DeFi",
+        "explain defi",
+        "how does defi work on cardano",
+        "defi protocols on cardano",
+        "best defi on cardano"
+      ],
+      "messages": [
+        {
+          "text": "**DeFi on Cardano** means decentralized financial services:\n\n🔄 **DEXs (Exchanges):**\n   • Minswap - Largest DEX, good liquidity\n   • SundaeSwap - Community favorite\n\n💰 **Lending:**\n   • Liqwid - Borrow/Lend ADA\n   • Lenfi - Peer-to-peer lending\n\n📈 **Yield:**\n   • Optim Finance - Yield optimization\n   • Indigo Protocol - Synthetic assets\n\nWant me to analyze any specific protocol?"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "defi.strategy",
+      "trainingPhrases": [
+        "what's the best defi strategy",
+        "how to maximize yield",
+        "where should I stake my ADA",
+        "defi strategy for $amount ADA",
+        "best APY on cardano",
+        "yield farming cardano"
+      ],
+      "messages": [
+        {
+          "text": "I can help you find the best DeFi strategy! 📊\n\nTo give personalized advice, I need to know:\n1. How much ADA do you have?\n2. What's your risk tolerance? (Conservative/Moderate/Aggressive)\n3. How long do you want to invest?\n\nOr go to our **DeFi Tab** for AI-powered analysis of all protocols!"
+        }
+      ],
+      "followupIntents": ["defi.strategy.followup"]
+    },
+    
+    {
+      "displayName": "governance.explain",
+      "trainingPhrases": [
+        "what is cardano governance",
+        "explain voltaire",
+        "what is CIP-1694",
+        "how to vote on cardano",
+        "what is a DRep"
+      ],
+      "messages": [
+        {
+          "text": "**Cardano Governance (Voltaire Era):**\n\n🗳️ **CIP-1694** - On-chain governance framework:\n   • Community votes on proposals\n   • Treasury fund allocation\n   • Protocol upgrades\n\n👤 **DReps (Delegated Representatives):**\n   • Vote on your behalf\n   • You can delegate or self-vote\n\n📋 **How to Participate:**\n   1. Go to our DAO Tab\n   2. Review active proposals\n   3. Get AI analysis & vote!\n\nCurrent proposals: CIP-1694, CIP-95, CIP-68"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "governance.vote",
+      "trainingPhrases": [
+        "should I vote yes on CIP-1694",
+        "how to vote on proposal",
+        "voting recommendation",
+        "what proposal should I support",
+        "analyze governance proposal"
+      ],
+      "messages": [
+        {
+          "text": "I can analyze any governance proposal for you! 🗳️\n\nOur AI considers:\n• Technical impact\n• Community sentiment\n• Your voting power (based on ADA balance)\n• Historical voting patterns\n\n**Go to DAO Tab** → Select a proposal → Click 'Analyze'\n\nI'll give you a detailed breakdown and recommendation!"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "code.generate",
+      "trainingPhrases": [
+        "generate smart contract",
+        "create token contract",
+        "mint NFT contract",
+        "aiken smart contract",
+        "write plutus code",
+        "smart contract for token"
+      ],
+      "messages": [
+        {
+          "text": "I can generate production-ready Aiken smart contracts! 🔧\n\n**Available Templates:**\n• 🪙 Token Minting\n• 🖼️ NFT Collection\n• 📅 Vesting Contract\n• 🔐 Escrow Service\n• 💎 Staking Rewards\n• 💱 DEX Liquidity\n• 🗳️ Governance DAO\n• 🔮 Oracle Feed\n\n**Go to Builder Tab** → Select template → Configure → Generate!\n\nWhat type of contract do you need?"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "masumi.explain",
+      "trainingPhrases": [
+        "what is masumi",
+        "how does masumi work",
+        "agent monetization",
+        "how to earn with AI agent",
+        "masumi network explained"
+      ],
+      "messages": [
+        {
+          "text": "**Masumi Network** - AI Agent Marketplace on Cardano 🤖💰\n\n**What it does:**\n• Register your AI agent on-chain\n• Get paid in ADA for queries\n• Agents collaborate securely\n• Decentralized identity (DID)\n\n**How you earn:**\n• 0.1 ADA per chat query\n• 0.5 ADA per DeFi analysis\n• 1 ADA per code generation\n\n**Go to Masumi Tab** to see your agent's earnings and status!"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "support.human",
+      "trainingPhrases": [
+        "talk to human",
+        "speak to agent",
+        "customer support",
+        "I need human help",
+        "escalate",
+        "this isn't helping"
+      ],
+      "messages": [
+        {
+          "text": "I understand you'd like to speak with a human. 👤\n\n**Support Options:**\n• 📧 Email: support@cardanolifeagents.com\n• 💬 Discord: discord.gg/cardanolife\n• 🐦 Twitter: @CardanoLifeAI\n\nBefore I connect you, can you describe your issue? I might be able to help!"
+        }
+      ],
+      "action": "escalate_to_human"
+    },
+    
+    {
+      "displayName": "faq.fees",
+      "trainingPhrases": [
+        "how much does it cost",
+        "what are the fees",
+        "is it free",
+        "pricing",
+        "subscription cost"
+      ],
+      "messages": [
+        {
+          "text": "**Cardano Life Agents Pricing:**\n\n🆓 **Free Tier:**\n• Basic chat queries\n• Help & tutorials\n• Demo mode\n\n💎 **Premium (5 ADA/month):**\n• Unlimited DeFi analysis\n• Code generation\n• Multi-agent collaboration\n• Priority support\n\n💼 **Pay-per-Query:**\n• Chat: 0.1 ADA\n• DeFi: 0.5 ADA\n• Code: 1 ADA\n\nAll payments via Masumi Network!"
+        }
+      ]
+    },
+    
+    {
+      "displayName": "fallback",
+      "isFallback": true,
+      "messages": [
+        {
+          "text": "I'm not sure I understood that. Here's what I can help with:\n\n• 💰 DeFi strategies & analysis\n• 🗳️ Governance voting insights\n• 🔧 Smart contract generation\n• 🎓 Cardano tutorials\n• 🤝 Masumi agent marketplace\n\nOr try our AI Chat tab for complex questions!"
+        }
+      ]
+    }
+  ],
+  
+  "entities": [
+    {
+      "displayName": "wallet_type",
+      "kind": "KIND_MAP",
+      "entities": [
+        { "value": "eternl", "synonyms": ["eternl", "eternl wallet", "ccvault"] },
+        { "value": "lace", "synonyms": ["lace", "lace wallet"] },
+        { "value": "nami", "synonyms": ["nami", "nami wallet"] },
+        { "value": "flint", "synonyms": ["flint", "flint wallet"] }
+      ]
+    },
+    {
+      "displayName": "defi_protocol",
+      "kind": "KIND_MAP",
+      "entities": [
+        { "value": "minswap", "synonyms": ["minswap", "min"] },
+        { "value": "sundaeswap", "synonyms": ["sundaeswap", "sundae"] },
+        { "value": "liqwid", "synonyms": ["liqwid", "lq"] },
+        { "value": "optim", "synonyms": ["optim", "optim finance"] },
+        { "value": "indigo", "synonyms": ["indigo", "indigo protocol"] }
+      ]
+    },
+    {
+      "displayName": "proposal_id",
+      "kind": "KIND_MAP",
+      "entities": [
+        { "value": "CIP-1694", "synonyms": ["cip 1694", "cip1694", "voltaire governance"] },
+        { "value": "CIP-95", "synonyms": ["cip 95", "cip95", "web3 wallet"] },
+        { "value": "CIP-68", "synonyms": ["cip 68", "cip68", "nft metadata"] }
+      ]
+    },
+    {
+      "displayName": "contract_type",
+      "kind": "KIND_MAP",
+      "entities": [
+        { "value": "token_minting", "synonyms": ["token", "mint token", "create token"] },
+        { "value": "nft_collection", "synonyms": ["nft", "nft collection", "mint nft"] },
+        { "value": "vesting", "synonyms": ["vesting", "vesting contract", "token vesting"] },
+        { "value": "escrow", "synonyms": ["escrow", "escrow service"] },
+        { "value": "staking", "synonyms": ["staking", "stake", "staking contract"] },
+        { "value": "dex", "synonyms": ["dex", "liquidity pool", "amm"] },
+        { "value": "dao", "synonyms": ["dao", "governance", "voting contract"] },
+        { "value": "oracle", "synonyms": ["oracle", "price feed", "data feed"] }
+      ]
+    }
+  ],
+  
+  "webhookConfig": {
+    "webhookUri": "https://asia-south1-chennai-geniai.cloudfunctions.net/dialogflow-webhook",
+    "webhookHeaders": {
+      "X-Agent-Version": "hackathon-v29"
+    }
+  }
+}

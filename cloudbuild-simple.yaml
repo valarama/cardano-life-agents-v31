@@ -1,0 +1,32 @@
+# Cardano Life Agents - Simple Frontend Build
+# Version: Hackathon v29 (Nov 29, 2025)
+# Team: Agentic Architects
+
+steps:
+  # Build and Deploy Frontend to Cloud Run (source-based)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        cd frontend
+        gcloud run deploy cardano-life-agents-v3 \
+          --source=. \
+          --region=asia-south1 \
+          --allow-unauthenticated \
+          --memory=1Gi \
+          --cpu=1 \
+          --min-instances=0 \
+          --max-instances=10 \
+          --set-env-vars="NEXT_PUBLIC_VERSION=hackathon-v29"
+    id: 'deploy-frontend'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '1200s'
+
+tags:
+  - 'cardano-hackathon-v29'
+  - 'track2'
+  - 'ibw-2025'

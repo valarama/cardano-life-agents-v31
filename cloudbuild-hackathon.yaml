@@ -1,0 +1,111 @@
+# Cardano Life Agents - Track 2 Hackathon Build
+# Version: IBW-2025-FINALE (Nov 29, 2025)
+# Team: Agentic Architects
+
+steps:
+  # Step 1: Build Frontend Docker Image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:hackathon-v29'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+    id: 'build-frontend'
+
+  # Step 2: Push Frontend Image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:hackathon-v29'
+    id: 'push-frontend'
+    waitFor: ['build-frontend']
+
+  # Step 3: Push Latest Tag
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:latest'
+    id: 'push-latest'
+    waitFor: ['build-frontend']
+
+  # Step 4: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'cardano-life-agents-v3'
+      - '--image'
+      - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:hackathon-v29'
+      - '--region'
+      - 'asia-south1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '1Gi'
+      - '--cpu'
+      - '1'
+      - '--min-instances'
+      - '0'
+      - '--max-instances'
+      - '10'
+      - '--set-env-vars'
+      - 'NEXT_PUBLIC_VERSION=hackathon-v29-nov-2025,NEXT_PUBLIC_TEAM=Agentic-Architects'
+    id: 'deploy-frontend'
+    waitFor: ['push-frontend']
+
+  # Step 5: Deploy Vertex AI Function
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'functions'
+      - 'deploy'
+      - 'vertex-ai-agent'
+      - '--gen2'
+      - '--runtime'
+      - 'python311'
+      - '--region'
+      - 'asia-south1'
+      - '--source'
+      - 'functions/vertex-ai-agent'
+      - '--entry-point'
+      - 'generate'
+      - '--trigger-http'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '512MB'
+      - '--timeout'
+      - '60s'
+      - '--set-env-vars'
+      - 'PROJECT_ID=${PROJECT_ID},VERTEX_LOCATION=us-central1'
+    id: 'deploy-vertex-ai'
+    waitFor: ['deploy-frontend']
+
+# Artifact Registry for images
+images:
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:hackathon-v29'
+  - 'asia-south1-docker.pkg.dev/${PROJECT_ID}/cardano-agents/frontend:latest'
+
+# Build options
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+# Timeout for entire build
+timeout: '1800s'
+
+# Substitutions
+substitutions:
+  _DEPLOY_REGION: 'asia-south1'
+  _SERVICE_NAME: 'cardano-life-agents-v3'
+
+tags:
+  - 'cardano-hackathon'
+  - 'track2-ai-agents'
+  - 'ibw-2025'
+  - 'agentic-architects'

@@ -1,0 +1,60 @@
+# ════════════════════════════════════════════════════════════════════════════
+# CARDANO LIFE AGENTS - FRONTEND ONLY (IBW 2025 v30)
+# Skip Vertex AI function (already deployed) - Deploy only frontend
+# ════════════════════════════════════════════════════════════════════════════
+
+steps:
+  # Step 1: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:v30'
+      - '-t'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+      - '-f'
+      - 'frontend/Dockerfile'
+      - 'frontend'
+
+  # Step 2: Push Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:v30'
+
+  # Step 3: Push latest tag
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+  # Step 4: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - gcloud
+      - run
+      - deploy
+      - cardano-life-agents-v3
+      - --image=gcr.io/chennai-geniai/cardano-life-agents-ibw2025:v30
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --memory=512Mi
+      - --cpu=1
+      - --port=8080
+      - --set-env-vars=VERTEX_AI_URL=https://asia-south1-chennai-geniai.cloudfunctions.net/vertex-ai-agent,APP_VERSION=v30-sokosumi
+
+images:
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:v30'
+  - 'gcr.io/chennai-geniai/cardano-life-agents-ibw2025:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '900s'
+
+tags:
+  - 'v30-sokosumi'
+  - 'ibw-2025'
+  - 'frontend-only'

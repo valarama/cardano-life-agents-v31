@@ -1,12 +1,12 @@
 {
   "name": "cardano-life-agents",
-  "version": "2.0.0",
-  "description": "AI-Powered Digital Companions on Cardano - Hackathon Asia 2025",
+  "version": "3.0.0-hackathon-v29",
+  "description": "AI-Powered Digital Companions on Cardano - Track 2: AI Agents | IBW 2025 | Team Agentic Architects",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p ${PORT:-8080}",
     "lint": "next lint"
   },
   "dependencies": {
@@ -28,5 +28,20 @@
   },
   "engines": {
     "node": ">=18.0.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agentic-architects/cardano-life-agents"
+  },
+  "keywords": [
+    "cardano",
+    "ai-agents",
+    "masumi",
+    "hackathon",
+    "ibw-2025",
+    "defi",
+    "governance"
+  ],
+  "author": "Team Agentic Architects",
+  "license": "MIT"
 }
